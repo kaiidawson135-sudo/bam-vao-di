@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chút tâm tư gửi Linh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Sử dụng Itim cho nét chữ tự nhiên như bút marker, Nunito cho text nhỏ -->
+    <link href="https://fonts.googleapis.com/css2?family=Itim&family=Nunito:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #faf9f6; /* Trắng ngà nghệ thuật */
+            --ink-color: #1e293b; /* Xanh đen than (thay vì đen tuyền) */
+            --accent-yellow: #fef08a;
+            --accent-blue: #bae6fd;
+            --accent-pink: #fbcfe8;
+            --accent-green: #bbf7d0;
+            --accent-red: #fca5a5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            /* Nền chấm bi mờ tạo hiệu ứng giấy vẽ truyện tranh */
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--ink-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Itim', cursive;
+            overflow: auto;
+            padding: 40px 20px 120px 20px;
+        }
+
+        .presentation-wrapper {
+            position: relative;
+            width: 1000px;
+            height: 600px;
+            perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            border: 4px solid var(--ink-color);
+            border-radius: 20px;
+            /* Đổ bóng khối cứng phong cách comic */
+            box-shadow: 16px 16px 0px rgba(30, 41, 59, 0.1);
+            display: flex;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px) scale(0.95);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            z-index: 10;
+        }
+
+        .slide-content {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+            padding: 50px;
+            gap: 40px;
+            position: relative;
+        }
+
+        .slide-text {
+            flex: 1;
+            font-size: 48px;
+            line-height: 1.4;
+            position: relative;
+            z-index: 2;
+        }
+
+        .slide-art {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Khung tranh bên trong */
+        .art-frame {
+            width: 100%;
+            height: 100%;
+            max-height: 400px;
+            border: 4px solid var(--ink-color);
+            border-radius: 16px;
+            background-color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Màu nền nghệ thuật cho các khung tranh */
+        .bg-yellow { background-color: #fffbeb; box-shadow: -8px 8px 0px var(--accent-yellow); }
+        .bg-blue { background-color: #f0f9ff; box-shadow: -8px 8px 0px var(--accent-blue); }
+        .bg-green { background-color: #f0fdf4; box-shadow: -8px 8px 0px var(--accent-green); }
+        .bg-pink { background-color: #fdf2f8; box-shadow: 8px 8px 0px var(--accent-pink); }
+        .bg-red { background-color: #fef2f2; box-shadow: 8px 8px 0px var(--accent-red); }
+
+        /* Các đường gạch trang trí ngẫu nhiên */
+        .decor-line {
+            position: absolute;
+            background-color: var(--accent-yellow);
+            z-index: 0;
+            opacity: 0.6;
+        }
+
+        /* Animation Stop Motion cho slide 6 */
+        .stop-motion-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .sm-frame {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+        }
+
+        .slide.active .sm-frame {
+            animation: playStopMotion 2.5s infinite;
+        }
+
+        /* 4 frames: Hiện tuần tự từng frame, frame cuối giữ lâu hơn */
+        .sm-frame-1 { animation-delay: 0s !important; }
+        .sm-frame-2 { animation-delay: 0.2s !important; }
+        .sm-frame-3 { animation-delay: 0.4s !important; }
+        .sm-frame-4 { animation-delay: 0.6s !important; }
+
+        @keyframes playStopMotion {
+            0%, 7.9% { opacity: 1; transform: translate(0px, 0px); }
+            8%, 100% { opacity: 0; }
+        }
+
+        /* Frame cuối giữ lại lâu để nhìn rõ bông hoa được đưa lên */
+        .slide.active .sm-frame-4 {
+            animation: holdStopMotion 2.5s infinite !important;
+            animation-delay: 0.6s !important;
+        }
+
+        @keyframes holdStopMotion {
+            0%, 60% { opacity: 1; transform: translate(1px, -1px); } /* Giữ lâu, rung nhẹ */
+            60.1%, 100% { opacity: 0; }
+        }
+
+
+        /* Nút điều hướng */
+        .controls {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(30, 41, 59, 0.15);
+            border: 3px solid var(--ink-color);
+            z-index: 1000;
+        }
+
+        .btn {
+            background-color: #fff;
+            border: 3px solid var(--ink-color);
+            color: var(--ink-color);
+            font-family: 'Itim', cursive;
+            font-size: 20px;
+            padding: 10px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px rgba(30, 41, 59, 0.2);
+            transition: all 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px rgba(30, 41, 59, 0.2);
+            background-color: var(--accent-yellow);
+        }
+
+        @keyframes pulseNext {
+            0% { box-shadow: 4px 4px 0px rgba(30, 41, 59, 0.2), 0 0 0 0 rgba(254, 240, 138, 0.7); }
+            70% { box-shadow: 4px 4px 0px rgba(30, 41, 59, 0.2), 0 0 0 15px rgba(254, 240, 138, 0); }
+            100% { box-shadow: 4px 4px 0px rgba(30, 41, 59, 0.2), 0 0 0 0 rgba(254, 240, 138, 0); }
+        }
+
+        #nextBtn:not(:disabled) {
+            animation: pulseNext 2s infinite;
+            background-color: var(--accent-yellow);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+            animation: none;
+            background-color: #f1f5f9;
+        }
+
+        .dots {
+            display: flex;
+            gap: 10px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--ink-color);
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .dot.active {
+            background-color: var(--ink-color);
+        }
+
+        /* Letter Slide (Slide 7) */
+        .letter-paper {
+            width: 100%;
+            height: 100%;
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 40px 60px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            /* Giấy kẻ ngang */
+            background-image: repeating-linear-gradient(transparent, transparent 39px, #e2e8f0 39px, #e2e8f0 40px);
+            background-attachment: local;
+        }
+
+        .letter-content {
+            font-family: 'Nunito', sans-serif;
+            font-size: 26px;
+            line-height: 40px; /* Khớp với background line */
+            color: #334155;
+            text-align: justify;
+            margin-bottom: 20px;
+        }
+
+        .letter-subtext {
+            font-family: 'Itim', cursive;
+            font-size: 20px;
+            color: #64748b;
+            text-align: right;
+            margin-top: 20px;
+            transform: rotate(-2deg);
+        }
+
+        /* SVG Doodle Styles */
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+        .draw-stroke {
+            fill: none;
+            stroke: var(--ink-color);
+            stroke-width: 5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .draw-fill-yellow { fill: var(--accent-yellow); }
+        .draw-fill-blue { fill: var(--accent-blue); }
+        .draw-fill-pink { fill: var(--accent-pink); }
+        .draw-fill-green { fill: var(--accent-green); }
+        .draw-fill-white { fill: #ffffff; }
+
+        /* Floating Animation */
+        @keyframes floatAnim {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .floating { animation: floatAnim 4s ease-in-out infinite; }
+        .floating-delayed { animation: floatAnim 4s ease-in-out infinite; animation-delay: 2s; }
+    </style>
+</head>
+<body>
+
+    <div class="presentation-wrapper">
+        
+        <!-- Slide 1: Trời xanh -->
+        <div class="slide active" id="slide-0">
+            <div class="decor-line" style="top: 20px; left: -20px; width: 100px; height: 30px; border-radius: 15px; transform: rotate(-10deg);"></div>
+            <div style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); font-size: 18px; color: #64748b; opacity: 0.8; animation: floatAnim 3s infinite; white-space: nowrap;">
+                (Bấm nút "Tiếp tục" ở bên dưới hoặc dùng phím mũi tên ➡️ nha)
+            </div>
+            <div class="slide-content">
+                <div class="slide-text">
+                    Nhân ngày trời xanh... 🌤️
+                </div>
+                <div class="slide-art">
+                    <div class="art-frame bg-blue">
+                        <svg viewBox="0 0 400 400">
+                            <!-- Background clouds offset -->
+                            <path d="M50 200 Q 80 150 150 180 Q 200 120 280 170 Q 350 140 380 220" stroke="none" fill="#fff" opacity="0.5" />
+                            <!-- Main Window / Sky Doodle -->
+                            <g class="floating">
+                                <!-- Cloud 1 -->
+                                <path class="draw-fill-white draw-stroke" d="M120 180 C 120 150 170 140 180 170 C 210 150 240 180 230 200 C 260 210 240 240 210 230 C 190 250 140 240 140 220 C 100 230 90 190 120 180 Z"/>
+                                <!-- Sun peeking -->
+                                <circle cx="200" cy="150" r="30" class="draw-fill-yellow draw-stroke" />
+                                <path class="draw-stroke" d="M200 100 L200 110 M240 115 L230 125 M250 150 L240 150" />
+                                <!-- Little birds -->
+                                <path class="draw-stroke" d="M 60 120 Q 70 110 80 120 Q 90 110 100 120" />
+                                <path class="draw-stroke" d="M 300 90 Q 310 80 320 90 Q 330 80 340 90" />
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Mây trắng -->
+        <div class="slide" id="slide-1">
+            <div class="slide-content" style="flex-direction: row-reverse;">
+                <div class="slide-text" style="text-align: right;">
+                    Mây trắng... ☁️
+                </div>
+                <div class="slide-art">
+                    <div class="art-frame bg-yellow" style="border-radius: 50%;">
+                        <svg viewBox="0 0 400 400">
+                            <!-- Wind lines -->
+                            <path class="draw-stroke" stroke-dasharray="10 15" d="M 50 250 Q 150 280 350 220" opacity="0.5"/>
+                            <path class="draw-stroke" stroke-dasharray="10 15" d="M 80 150 Q 200 120 320 160" opacity="0.5"/>
+                            
+                            <g class="floating-delayed">
+                                <!-- Big fluffy cloud -->
+                                <path class="draw-fill-white draw-stroke" d="M150 220 C 130 180 190 150 210 180 C 240 130 310 160 290 210 C 330 230 310 280 270 270 C 250 300 180 290 180 260 C 140 280 110 240 150 220 Z"/>
+                                <!-- Cute face on cloud -->
+                                <path class="draw-stroke" d="M 210 220 Q 220 210 230 220" />
+                                <path class="draw-stroke" d="M 260 220 Q 270 210 280 220" />
+                                <circle cx="215" cy="230" r="4" fill="var(--accent-pink)" opacity="0.8"/>
+                                <circle cx="275" cy="230" r="4" fill="var(--accent-pink)" opacity="0.8"/>
+                                <path class="draw-stroke" d="M 240 235 Q 245 245 250 235" />
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Nắng vàng -->
+        <div class="slide" id="slide-2">
+            <div class="slide-content">
+                <div class="slide-text">
+                    Nắng vàng... 🌻
+                </div>
+                <div class="slide-art">
+                    <div class="art-frame bg-pink" style="border-radius: 20px 100px 20px 100px;">
+                        <svg viewBox="0 0 400 400">
+                            <!-- Rays -->
+                            <g transform="translate(200, 200)">
+                                <path class="draw-stroke" stroke-dasharray="10 10" d="M 0 -90 L 0 -130 M 0 90 L 0 130 M -90 0 L -130 0 M 90 0 L 130 0 M -60 -60 L -90 -90 M 60 60 L 90 90 M -60 60 L -90 90 M 60 -60 L 90 -90" />
+                            </g>
+                            <!-- Sun Body -->
+                            <g class="floating">
+                                <circle cx="200" cy="200" r="70" class="draw-fill-yellow draw-stroke" />
+                                <!-- Sunglasses -->
+                                <path d="M 160 190 Q 180 190 200 190 Q 220 190 240 190" class="draw-stroke" />
+                                <path d="M 160 190 Q 160 210 180 210 Q 195 210 195 190 Z" fill="#1e293b" />
+                                <path d="M 205 190 Q 205 210 225 210 Q 240 210 240 190 Z" fill="#1e293b" />
+                                <!-- Smile -->
+                                <path class="draw-stroke" d="M 185 225 Q 200 240 215 225" />
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Gió thổi -->
+        <div class="slide" id="slide-3">
+            <div class="slide-content" style="flex-direction: row-reverse;">
+                <div class="slide-text" style="text-align: right;">
+                    Gió thổi nhè nhẹ... 🍃
+                </div>
+                <div class="slide-art">
+                    <div class="art-frame bg-green">
+                        <svg viewBox="0 0 400 400">
+                            <!-- Wind Swirls -->
+                            <path class="draw-stroke" d="M -20 150 Q 100 100 200 180 T 350 150 T 420 200" fill="none"/>
+                            <path class="draw-stroke" d="M 50 250 Q 150 200 250 280 T 450 200" fill="none" opacity="0.5"/>
+                            
+                            <!-- Leaves -->
+                            <g class="floating" style="animation-duration: 3s;">
+                                <path class="draw-fill-yellow draw-stroke" d="M 220 180 Q 250 150 280 170 Q 250 200 220 180 Z" />
+                                <path class="draw-stroke" d="M 220 180 L 250 175" />
+                            </g>
+                            <g class="floating-delayed" style="animation-duration: 5s;" transform="translate(-100, 50) rotate(-30)">
+                                <path class="draw-fill-pink draw-stroke" d="M 220 180 Q 250 150 280 170 Q 250 200 220 180 Z" />
+                                <path class="draw-stroke" d="M 220 180 L 250 175" />
+                            </g>
+                            <g class="floating" style="animation-duration: 4.5s;" transform="translate(50, 100) rotate(45)">
+                                <path class="draw-fill-white draw-stroke" d="M 220 180 Q 250 150 280 170 Q 250 200 220 180 Z" />
+                                <path class="draw-stroke" d="M 220 180 L 250 175" />
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Lòng vui -->
+        <div class="slide" id="slide-4">
+            <div class="slide-content">
+                <div class="slide-text">
+                    Thấy lòng tự dưng cũng vui vui... 🪴
+                </div>
+                <div class="slide-art">
+                    <div class="art-frame bg-yellow" style="border-radius: 50%;">
+                        <svg viewBox="0 0 400 400">
+                            <!-- Pot -->
+                            <path class="draw-fill-pink draw-stroke" d="M 150 250 L 250 250 L 230 320 L 170 320 Z" />
+                            <path class="draw-fill-white draw-stroke" d="M 140 220 L 260 220 L 260 250 L 140 250 Z" />
+                            
+                            <!-- Plant -->
+                            <path class="draw-stroke" d="M 200 220 Q 180 150 200 100" />
+                            <!-- Leaves -->
+                            <g class="floating">
+                                <path class="draw-fill-green draw-stroke" d="M 200 150 Q 150 130 140 160 Q 170 180 200 150 Z" />
+                                <path class="draw-fill-green draw-stroke" d="M 200 120 Q 250 100 260 130 Q 230 150 200 120 Z" />
+                                <!-- Flower face -->
+                                <circle cx="200" cy="90" r="35" class="draw-fill-yellow draw-stroke" />
+                                <path class="draw-stroke" d="M 185 85 Q 190 80 195 85" />
+                                <path class="draw-stroke" d="M 205 85 Q 210 80 215 85" />
+                                <path class="draw-stroke" d="M 190 100 Q 200 110 210 100" />
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Bó hoa & Stop Motion -->
+        <div class="slide" id="slide-5">
+            <div class="slide-content" style="flex-direction: row-reverse; padding: 30px;">
+                <div class="slide-text" style="text-align: right; font-size: 38px;">
+                    <span style="color: var(--accent-red);">Tặng Linh 1 bó hoa,</span><br><br>
+                    Sang tuần Linh cho Khánh gặp nhoa :)))
+                </div>
+                <div class="slide-art">
+                    <div class="art-frame bg-red" style="border: 6px solid var(--ink-color); overflow: visible;">
+                        <!-- Vùng chứa Stop Motion Frames -->
+                        <div class="stop-motion-container">
+                            
+                            <!-- FRAME 1: Tay để xuống -->
+                            <svg class="sm-frame sm-frame-1" viewBox="0 0 400 400">
+                                <!-- Background elements to boil -->
+                                <circle cx="80" cy="80" r="15" fill="var(--accent-yellow)" opacity="0.5"/>
+                                <g transform="translate(0, 0)">
+                                    <!-- Body -->
+                                    <path class="draw-fill-white draw-stroke" d="M 180 200 C 160 260 160 320 180 380 L 220 380 C 240 320 240 260 220 200 Z" />
+                                    <!-- Head -->
+                                    <circle cx="200" cy="150" r="50" class="draw-fill-white draw-stroke" />
+                                    <!-- Face normal -->
+                                    <circle cx="185" cy="140" r="5" fill="#1e293b"/>
+                                    <circle cx="215" cy="140" r="5" fill="#1e293b"/>
+                                    <path class="draw-stroke" d="M 195 160 Q 200 165 205 160" fill="none"/>
+                                    <!-- Arm holding bouquet Down -->
+                                    <path class="draw-stroke" d="M 175 220 L 140 280" />
+                                    <!-- Bouquet Low -->
+                                    <g transform="translate(140, 280) rotate(-120)">
+                                        <path class="draw-fill-pink draw-stroke" d="M 0 0 L -20 -50 L 20 -50 Z" />
+                                        <circle cx="-15" cy="-55" r="15" class="draw-fill-yellow draw-stroke" />
+                                        <circle cx="15" cy="-55" r="15" class="draw-fill-blue draw-stroke" />
+                                        <circle cx="0" cy="-65" r="15" class="draw-fill-white draw-stroke" />
+                                    </g>
+                                </g>
+                            </svg>
+
+                            <!-- FRAME 2: Tay nâng ngang ngực -->
+                            <svg class="sm-frame sm-frame-2" viewBox="0 0 400 400">
+                                <circle cx="82" cy="78" r="15" fill="var(--accent-yellow)" opacity="0.5"/>
+                                <g transform="translate(2, -2)"> <!-- Rung nhẹ (Jitter) -->
+                                    <path class="draw-fill-white draw-stroke" d="M 180 200 C 160 260 160 320 180 380 L 220 380 C 240 320 240 260 220 200 Z" />
+                                    <circle cx="200" cy="150" r="50" class="draw-fill-white draw-stroke" />
+                                    <!-- Face slightly excited -->
+                                    <path class="draw-stroke" d="M 175 135 Q 185 130 195 135" /> 
+                                    <path class="draw-stroke" d="M 205 135 Q 215 130 225 135" />
+                                    <path class="draw-stroke" d="M 190 160 Q 200 170 210 160" fill="none"/>
+                                    <!-- Arm Mid -->
+                                    <path class="draw-stroke" d="M 175 220 L 120 230" />
+                                    <!-- Bouquet Mid -->
+                                    <g transform="translate(120, 230) rotate(-80)">
+                                        <path class="draw-fill-pink draw-stroke" d="M 0 0 L -20 -50 L 20 -50 Z" />
+                                        <circle cx="-15" cy="-55" r="15" class="draw-fill-yellow draw-stroke" />
+                                        <circle cx="15" cy="-55" r="15" class="draw-fill-blue draw-stroke" />
+                                        <circle cx="0" cy="-65" r="15" class="draw-fill-white draw-stroke" />
+                                    </g>
+                                </g>
+                            </svg>
+
+                            <!-- FRAME 3: Tay nâng lên cao -->
+                            <svg class="sm-frame sm-frame-3" viewBox="0 0 400 400">
+                                <circle cx="78" cy="82" r="15" fill="var(--accent-yellow)" opacity="0.5"/>
+                                <g transform="translate(-1, 1)">
+                                    <path class="draw-fill-white draw-stroke" d="M 180 200 C 160 260 160 320 180 380 L 220 380 C 240 320 240 260 220 200 Z" />
+                                    <circle cx="200" cy="150" r="50" class="draw-fill-white draw-stroke" />
+                                    <!-- Face wide smile -->
+                                    <circle cx="185" cy="140" r="5" fill="#1e293b"/>
+                                    <circle cx="215" cy="140" r="5" fill="#1e293b"/>
+                                    <path d="M 185 160 Q 200 180 215 160 Z" fill="#1e293b" />
+                                    <!-- Arm High -->
+                                    <path class="draw-stroke" d="M 175 220 L 100 170" />
+                                    <!-- Bouquet High -->
+                                    <g transform="translate(100, 170) rotate(-40)">
+                                        <path class="draw-fill-pink draw-stroke" d="M 0 0 L -20 -50 L 20 -50 Z" />
+                                        <circle cx="-15" cy="-55" r="15" class="draw-fill-yellow draw-stroke" />
+                                        <circle cx="15" cy="-55" r="15" class="draw-fill-blue draw-stroke" />
+                                        <circle cx="0" cy="-65" r="15" class="draw-fill-white draw-stroke" />
+                                    </g>
+                                </g>
+                            </svg>
+
+                            <!-- FRAME 4: Chìa hoa ra phía trước (Kích thước hoa to hơn tí xíu) -->
+                            <svg class="sm-frame sm-frame-4" viewBox="0 0 400 400">
+                                <circle cx="81" cy="79" r="15" fill="var(--accent-yellow)" opacity="0.5"/>
+                                <!-- Sparkles -->
+                                <path class="draw-stroke" d="M 40 100 L 50 110 M 40 110 L 50 100" stroke-width="3" stroke="var(--accent-pink)"/>
+                                <path class="draw-stroke" d="M 100 40 L 110 50 M 100 50 L 110 40" stroke-width="3" stroke="var(--accent-pink)"/>
+                                
+                                <g transform="translate(1, 0)">
+                                    <path class="draw-fill-white draw-stroke" d="M 180 200 C 160 260 160 320 180 380 L 220 380 C 240 320 240 260 220 200 Z" />
+                                    <circle cx="200" cy="150" r="50" class="draw-fill-white draw-stroke" />
+                                    <path d="M 185 160 Q 200 180 215 160 Z" fill="#1e293b" />
+                                    <circle cx="185" cy="135" r="5" fill="#1e293b"/>
+                                    <circle cx="215" cy="135" r="5" fill="#1e293b"/>
+                                    <circle cx="170" cy="150" r="10" fill="var(--accent-red)" opacity="0.4"/>
+                                    <circle cx="230" cy="150" r="10" fill="var(--accent-red)" opacity="0.4"/>
+                                    
+                                    <!-- Arm Extended -->
+                                    <path class="draw-stroke" d="M 175 220 L 100 190" />
+                                    <!-- Bouquet Extended (Larger) -->
+                                    <g transform="translate(100, 190) rotate(-60) scale(1.2)">
+                                        <path class="draw-fill-pink draw-stroke" d="M 0 0 L -20 -50 L 20 -50 Z" />
+                                        <circle cx="-15" cy="-55" r="15" class="draw-fill-yellow draw-stroke" />
+                                        <circle cx="15" cy="-55" r="15" class="draw-fill-blue draw-stroke" />
+                                        <circle cx="0" cy="-65" r="15" class="draw-fill-white draw-stroke" />
+                                    </g>
+                                </g>
+                            </svg>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Lời tự sự -->
+        <div class="slide" id="slide-6">
+            <div class="slide-content">
+                <div class="letter-paper">
+                    <div class="letter-content">
+                        Thực sự chuyện tiến xa hơn thì bạn chưa nghĩ đến đâu, bạn chỉ nghĩ là nếu có thể thì mình cứ làm thân với nhau hơn để không thấy ngại thui. Mong Linh suy nghĩ lại và có thể gặp gỡ, còn bạn cũng không muốn thúc ép việc gì xa xôi, ít nhiều mình cứ gặp nhau cho kiểu đỡ ngại nhau hơn.
+                    </div>
+                    <div class="letter-subtext">
+                        (Văn phong bạn hơi kém, hi vọng Linh vẫn hiểu ý :))))
+                    </div>
+                    <!-- Cute stamp doodle -->
+                    <div style="position: absolute; bottom: 30px; right: 40px; opacity: 0.5;">
+                        <svg viewBox="0 0 100 100" style="width: 60px; height: 60px;">
+                            <path class="draw-stroke draw-fill-pink" d="M 50 80 C 20 50 10 30 25 15 C 35 5 50 20 50 20 C 50 20 65 5 75 15 C 90 30 80 50 50 80 Z" stroke-width="4"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="btn" id="prevBtn" onclick="changeSlide(-1)" disabled>
+                <span>⬅️</span> Trở lại
+            </button>
+            <div class="dots" id="dotsContainer">
+                <!-- Dots generated via JS -->
+            </div>
+            <button class="btn" id="nextBtn" onclick="changeSlide(1)">
+                Tiếp tục <span>➡️</span>
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const totalSlides = 7;
+        
+        // Khởi tạo các chấm nhỏ (dots)
+        const dotsContainer = document.getElementById('dotsContainer');
+        for(let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.className = `dot ${i === 0 ? 'active' : ''}`;
+            dotsContainer.appendChild(dot);
+        }
+        const dots = document.querySelectorAll('.dot');
+
+        function updateUI() {
+            // Update Slides
+            document.querySelectorAll('.slide').forEach((slide, index) => {
+                if(index === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            // Update Dots
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+
+            // Update Buttons
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            const nextBtn = document.getElementById('nextBtn');
+            if (currentSlide === totalSlides - 1) {
+                nextBtn.innerHTML = 'Hết rồi <span>✨</span>';
+                nextBtn.disabled = true;
+            } else {
+                nextBtn.innerHTML = 'Tiếp tục <span>➡️</span>';
+                nextBtn.disabled = false;
+            }
+        }
+
+        function changeSlide(direction) {
+            currentSlide += direction;
+            // Ràng buộc giới hạn
+            if(currentSlide < 0) currentSlide = 0;
+            if(currentSlide >= totalSlides) currentSlide = totalSlides - 1;
+            
+            updateUI();
+        }
+
+        // Hỗ trợ dùng phím mũi tên để chuyển slide
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') changeSlide(1);
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+        });
+    </script>
+</body>
+</html>
